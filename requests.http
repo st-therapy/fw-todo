@@ -34,3 +34,4 @@ DELETE http://localhost:8080/api/todos/1
 GET https://holidays-jp.github.io/api/v1/date.json
 ### 6. 自分のアプリの祝日API
 GET http://localhost:8080/api/holidays
+GET http://localhost:8080/api/todos?from=2027-01-01&to=2027-01-31
