@@ -35,3 +35,21 @@ GET https://holidays-jp.github.io/api/v1/date.json
 ### 6. 自分のアプリの祝日API
 GET http://localhost:8080/api/holidays
 GET http://localhost:8080/api/todos?from=2027-01-01&to=2027-01-31
+### 7. MCPの窓口を確かめる
+POST http://localhost:8080/mcp
+
+### 8. 窓口と会話を始める
+POST http://localhost:8080/mcp
+Content-Type: application/json
+Accept: application/json, text/event-stream
+
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "initialize",
+  "params": {
+    "protocolVersion": "2025-06-18",
+    "capabilities": {},
+    "clientInfo": { "name": "requests.http", "version": "1.0" }
+  }
+}

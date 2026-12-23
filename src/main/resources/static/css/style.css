@@ -121,7 +121,14 @@ body {
 .calendar-nav {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     margin-bottom: 12px;
+}
+
+.calendar-nav-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
 }
 
 .calendar-table {
@@ -159,6 +166,66 @@ body {
     text-align: center;
 }
 
-.calendar-table tbody tr:nth-child(even) td {
-    background: #f8fafc;
+.calendar-table tbody td.calendar-sunday {
+    background: #fff1f2;
+}
+
+.calendar-table tbody td.calendar-saturday {
+    background: #eff6ff;
+}
+
+.calendar-table tbody td.calendar-holiday {
+    background: #fef3c7;
+}
+
+.calendar-overdue {
+    color: #b91c1c;
+}
+
+.deadline-status {
+    font-size: 0.9em;
+    font-weight: bold;
+}
+
+.deadline-alert {
+    color: #b91c1c;
+}
+
+.calendar-todo-link {
+    display: block;
+    color: inherit;
+}
+
+.calendar-todo-link.calendar-overdue {
+    color: #b91c1c;
+}
+
+.calendar-holiday-name {
+    display: block;
+    overflow: hidden;
+    max-width: 100%;
+    margin: 2px 0;
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.calendar-more {
+    color: #334155;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.calendar-dialog {
+    width: min(420px, calc(100% - 32px));
+    max-height: 80vh;
+    overflow: auto;
+    border: 1px solid #94a3b8;
+    border-radius: 8px;
+    padding: 16px;
+    color: #334155;
+}
+
+.calendar-dialog::backdrop {
+    background: rgb(15 23 42 / 45%);
 }

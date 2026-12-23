@@ -14,7 +14,7 @@
 
         <p>
             <a class="btn" th:href="@{/todos/new}">新規登録</a>
-            <a class="btn sub" th:href="@{/calendar}">カレンダー</a>
+            <a class="btn sub" th:href="@{/calendar}">カレンダーで見る</a>
         </p>
 
         <form class="search-bar" th:action="@{/todos}" method="get">
@@ -48,7 +48,13 @@
             </thead>
             <tbody>
                 <tr th:each="todo : ${todos}">
-                    <td th:text="${todo.title}"></td>
+                    <td>
+                        <span th:text="${todo.title}"></span>
+                        <span class="deadline-status deadline-alert"
+                              th:if="${todo.dueDate != null and todo.completed == false and todo.dueDate.isBefore(today)}">（期限切れ）</span>
+                        <span class="deadline-status deadline-alert"
+                              th:if="${todo.dueDate != null and todo.completed == false and todo.dueDate.isEqual(today)}">（今日が期限）</span>
+                    </td>
                     <td th:text="${todo.category}"></td>
                     <td th:text="${todo.priority == 1 ? '高' : (todo.priority == 2 ? '中' : '低')}"></td>
                     <td th:text="${todo.dueDate}"></td>

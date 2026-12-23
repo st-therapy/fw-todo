@@ -1,5 +1,8 @@
 package com.example.todoapp;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -40,6 +43,7 @@ public class HomeController {
         model.addAttribute("keyword", keyword);
         model.addAttribute("category", category);
         model.addAttribute("order", order);
+        model.addAttribute("today", LocalDate.now(ZoneId.of("Asia/Tokyo")));
         return "todos";
     }
 

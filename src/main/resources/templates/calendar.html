@@ -9,10 +9,23 @@
 <body>
 <main class="container calendar-page">
     <h1 class="page-title" th:text="${year + '年' + month + '月'}"></h1>
+    <p id="holiday-unavailable" class="flash" hidden>祝日を取れませんでした</p>
     <nav class="calendar-nav">
-        <a class="link" th:href="@{/calendar(year=${previous.year}, month=${previous.monthValue})}">前の月</a>
-        <a class="link" th:href="@{/calendar(year=${next.year}, month=${next.monthValue})}">次の月</a>
+        <div class="calendar-nav-group">
+            <a class="link" th:href="@{/calendar(year=${previous.year}, month=${previous.monthValue})}">前の月</a>
+            <a class="link" th:href="@{/calendar(year=${next.year}, month=${next.monthValue})}">次の月</a>
+        </div>
+        <div class="calendar-nav-group">
+            <a class="btn sub" th:href="@{/todos}">表で見る</a>
+            <a class="btn" th:href="@{/todos/new}">新規登録</a>
+        </div>
     </nav>
+    <dialog id="day-todos-dialog" class="calendar-dialog">
+        <h2 id="day-todos-date"></h2>
+        <p id="day-todos-holiday" class="calendar-holiday-name" hidden></p>
+        <ul id="day-todos-list"></ul>
+        <button id="close-day-todos" class="btn sub" type="button">閉じる</button>
+    </dialog>
     <table class="calendar-table" th:attr="data-from=${#temporals.format(firstDay, 'yyyy-MM-dd')}, data-to=${#temporals.format(lastDay, 'yyyy-MM-dd')}">
         <thead>
         <tr>
@@ -43,19 +56,103 @@ async function loadTodos() {
     const from = calendar.dataset.from;
     const to = calendar.dataset.to;
     const params = new URLSearchParams({ from, to });
-    const res = await fetch(`/api/todos?${params.toString()}`);
+    const query = params.toString();
+    const res = await fetch(`/api/todos?${query}`);
     const todos = await res.json();
+    let holidays = {};
+    try {
+        const holidayRes = await fetch(`/api/holidays?${query}`);
+        holidays = await holidayRes.json();
+        if (holidayRes.headers.get("X-Holidays-Unavailable") === "true") {
+            document.querySelector("#holiday-unavailable").hidden = false;
+        }
+    } catch (error) {
+        document.querySelector("#holiday-unavailable").hidden = false;
+    }
+
+    const todayParts = new Intl.DateTimeFormat("en", {
+        timeZone: "Asia/Tokyo",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+    }).formatToParts(new Date());
+    const todayValues = Object.fromEntries(todayParts.map(part => [part.type, part.value]));
+    const today = `${todayValues.year}-${todayValues.month}-${todayValues.day}`;
 
     document.querySelectorAll(".calendar-table td[data-date]").forEach(cell => {
-        todos
-            .filter(todo => todo.dueDate === cell.dataset.date)
-            .forEach(todo => {
-                const title = document.createElement("div");
+        const date = cell.dataset.date;
+        const dayOfWeek = new Date(`${date}T00:00:00`).getDay();
+        if (dayOfWeek === 0) {
+            cell.classList.add("calendar-sunday");
+        } else if (dayOfWeek === 6) {
+            cell.classList.add("calendar-saturday");
+        }
+
+        if (holidays[date]) {
+            cell.classList.add("calendar-holiday");
+            cell.title = holidays[date];
+            const holidayName = document.createElement("div");
+            holidayName.className = "calendar-holiday-name";
+            holidayName.textContent = holidays[date];
+            holidayName.title = holidays[date];
+            cell.appendChild(holidayName);
+        }
+
+        const dayTodos = todos.filter(todo => todo.dueDate === date);
+        if (dayTodos.length > 0) {
+            const todo = dayTodos[0];
+            const title = document.createElement("a");
+            title.className = "calendar-todo-link";
+            title.href = `/todos/${todo.id}/edit`;
+            const isUncompletedWithDueDate = todo.dueDate !== null && todo.completed === false;
+            if (isUncompletedWithDueDate && todo.dueDate < today) {
+                title.textContent = `${todo.title}（期限切れ）`;
+                title.classList.add("calendar-overdue");
+            } else if (isUncompletedWithDueDate && todo.dueDate === today) {
+                title.textContent = `${todo.title}（今日が期限）`;
+                title.classList.add("calendar-overdue");
+            } else {
                 title.textContent = todo.title;
-                cell.appendChild(title);
+            }
+            cell.appendChild(title);
+        }
+
+        if (dayTodos.length > 1) {
+            const more = document.createElement("div");
+            more.className = "calendar-more";
+            more.textContent = `ほか${dayTodos.length - 1}件`;
+            more.addEventListener("click", () => {
+                document.querySelector("#day-todos-date").textContent = date;
+                const holiday = document.querySelector("#day-todos-holiday");
+                holiday.textContent = holidays[date] || "";
+                holiday.hidden = !holidays[date];
+
+                const list = document.querySelector("#day-todos-list");
+                list.replaceChildren();
+                dayTodos.forEach(dayTodo => {
+                    const item = document.createElement("li");
+                    const hasDueDateAndIsUncompleted = dayTodo.dueDate !== null && dayTodo.completed === false;
+                    if (hasDueDateAndIsUncompleted && dayTodo.dueDate < today) {
+                        item.textContent = `${dayTodo.title}（期限切れ）`;
+                        item.classList.add("calendar-overdue");
+                    } else if (hasDueDateAndIsUncompleted && dayTodo.dueDate === today) {
+                        item.textContent = `${dayTodo.title}（今日が期限）`;
+                        item.classList.add("calendar-overdue");
+                    } else {
+                        item.textContent = dayTodo.title;
+                    }
+                    list.appendChild(item);
+                });
+                document.querySelector("#day-todos-dialog").showModal();
             });
+            cell.appendChild(more);
+        }
     });
 }
+
+document.querySelector("#close-day-todos").addEventListener("click", () => {
+    document.querySelector("#day-todos-dialog").close();
+});
 
 loadTodos();
 </script>
