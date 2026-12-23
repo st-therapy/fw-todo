@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>カレンダー</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<main class="container calendar-page">
+    <h1 class="page-title" th:text="${year + '年' + month + '月'}"></h1>
+    <nav class="calendar-nav">
+        <a class="link" th:href="@{/calendar(year=${previous.year}, month=${previous.monthValue})}">前の月</a>
+        <a class="link" th:href="@{/calendar(year=${next.year}, month=${next.monthValue})}">次の月</a>
+    </nav>
+    <table class="calendar-table" th:attr="data-from=${#temporals.format(firstDay, 'yyyy-MM-dd')}, data-to=${#temporals.format(lastDay, 'yyyy-MM-dd')}">
+        <thead>
+        <tr>
+            <th>日</th>
+            <th>月</th>
+            <th>火</th>
+            <th>水</th>
+            <th>木</th>
+            <th>金</th>
+            <th>土</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="week : ${weeks}">
+            <th:block th:each="day : ${week}">
+                <td th:if="${day != null}"
+                    th:attr="data-date=${#temporals.format(day, 'yyyy-MM-dd')}"
+                    th:text="${day.dayOfMonth}"></td>
+                <td th:unless="${day != null}"></td>
+            </th:block>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

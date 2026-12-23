@@ -117,3 +117,48 @@ body {
     color: #334155;
     text-decoration: underline;
 }
+
+.calendar-nav {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.calendar-table {
+    width: 100%;
+    border: 1px solid #94a3b8;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 6px;
+    overflow: hidden;
+    table-layout: fixed;
+}
+
+.calendar-table th,
+.calendar-table td {
+    border-right: 1px solid #cbd5e1;
+    border-bottom: 1px solid #cbd5e1;
+    height: 44px;
+    padding: 6px;
+    text-align: left;
+    vertical-align: top;
+}
+
+.calendar-table th:last-child,
+.calendar-table td:last-child {
+    border-right: 0;
+}
+
+.calendar-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.calendar-table thead th {
+    height: auto;
+    background: #f1f5f9;
+    text-align: center;
+}
+
+.calendar-table tbody tr:nth-child(even) td {
+    background: #f8fafc;
+}
